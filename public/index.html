@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Placement Sheet Generator</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="loading"><div class="spinner"></div><div class="loading-text" id="loading-text">Processing…</div></div>
+<div id="toast"></div>
+<div id="ai-status"><div class="dot"></div><span id="ai-status-text">AI Ready</span></div>
+
+<!-- ══════════ SIDEBAR ══════════ -->
+<aside id="sidebar">
+  <div class="sb-head">
+    <img class="sb-dks" src="assets/dks_logo.png" alt="DICK'S Sporting Goods">
+    <div class="sb-title">Placement Sheet<br>Generator</div>
+  </div>
+
+  <div class="sb-sec">
+    <div class="sb-sec-title">Upload Images</div>
+
+    <!-- 2D Placement — AI trigger -->
+    <label class="uz" data-target="placement">
+      <input type="file" accept="image/*">
+      <div class="uz-top">
+        <span class="uz-icon">📐</span>
+        <span class="uz-lbl">2D Placement Diagram</span>
+        <span class="uz-ai-badge">AI Auto-Fill</span>
+      </div>
+      <img class="uz-prev" id="prev-placement" src="" alt="">
+      <div class="uz-ph" id="ph-placement">Upload → AI reads all sizes automatically</div>
+      <div class="uz-fname" id="fn-placement"></div>
+    </label>
+
+    <!-- AI result panel -->
+    <div id="ai-result-panel">
+      <div class="arp-title">AI Extracted Data</div>
+      <div class="arp-row"><span class="arp-key">Style</span><span class="arp-val" id="arp-style">—</span></div>
+      <div class="arp-row"><span class="arp-key">Size (S group)</span><span class="arp-val" id="arp-sz-s">—</span></div>
+      <div class="arp-row"><span class="arp-key">Size (L group)</span><span class="arp-val" id="arp-sz-m">—</span></div>
+      <div class="arp-row"><span class="arp-key">Row 1</span><span class="arp-val" id="arp-row1">—</span></div>
+      <div class="arp-row"><span class="arp-key">Row 2</span><span class="arp-val" id="arp-row2">—</span></div>
+    </div>
+
+    <!-- Artwork -->
+    <label class="uz" data-target="artwork">
+      <input type="file" accept="image/*">
+      <div class="uz-top"><span class="uz-icon">🎨</span><span class="uz-lbl">Artwork (AW)</span></div>
+      <img class="uz-prev" id="prev-artwork" src="" alt="">
+      <div class="uz-ph" id="ph-artwork">Drop or click to upload</div>
+      <div class="uz-fname" id="fn-artwork"></div>
+    </label>
+
+    <!-- Color -->
+    <label class="uz" data-target="color">
+      <input type="file" accept="image/*">
+      <div class="uz-top"><span class="uz-icon">🎨</span><span class="uz-lbl">Color Swatch</span></div>
+      <img class="uz-prev" id="prev-color" src="" alt="">
+      <div class="uz-ph" id="ph-color">Drop or click to upload</div>
+      <div class="uz-fname" id="fn-color"></div>
+    </label>
+
+    <!-- Style -->
+    <label class="uz" data-target="style">
+      <input type="file" accept="image/*">
+      <div class="uz-top"><span class="uz-icon">👕</span><span class="uz-lbl">Style Reference</span></div>
+      <img class="uz-prev" id="prev-style" src="" alt="">
+      <div class="uz-ph" id="ph-style">Drop or click to upload</div>
+      <div class="uz-fname" id="fn-style"></div>
+    </label>
+  </div>
+
+  <!-- Column sliders -->
+  <div class="sb-sec">
+    <div class="sb-sec-title">Column Width</div>
+    <div class="sl-row">
+      <div class="sl-lbl">Left <span id="lv-left">1.0</span></div>
+      <input type="range" id="sl-left" min="0.4" max="2.2" step="0.05" value="1.0">
+    </div>
+    <div class="sl-row">
+      <div class="sl-lbl">Middle <span id="lv-mid">1.15</span></div>
+      <input type="range" id="sl-mid" min="0.4" max="2.2" step="0.05" value="1.15">
+    </div>
+    <div class="sl-row">
+      <div class="sl-lbl">Right <span id="lv-right">0.6</span></div>
+      <input type="range" id="sl-right" min="0.2" max="1.6" step="0.05" value="0.6">
+    </div>
+  </div>
+
+  <!-- Export -->
+  <div class="sb-sec">
+    <div class="sb-sec-title">Export</div>
+    <button class="btn btn-jpg" onclick="exportJPG()">🖼 Download JPG</button>
+    <button class="btn btn-pdf" onclick="exportPDF()">📄 Download PDF</button>
+    <button class="btn btn-reset" onclick="resetAll()">↺ Reset All</button>
+  </div>
+
+  <div class="sb-foot">
+    Click any text on the sheet to edit<br>
+    <strong>Upload 2D diagram → AI fills all data</strong>
+  </div>
+</aside>
+
+<!-- ══════════ MAIN PREVIEW ══════════ -->
+<main id="main">
+  <div class="main-lbl">Live Preview — click any text to edit</div>
+  <div id="sheet-outer">
+  <div id="sheet">
+
+    <!-- Top bar -->
+    <div class="top-bar">
+      <img class="dks-logo" src="assets/dks_logo.png" alt="DICK'S Sporting Goods">
+      <div class="doc-title" contenteditable="true">Artwork Placement Specification</div>
+    </div>
+
+    <!-- Header panels -->
+    <div class="header-panels" id="headerPanels">
+
+      <!-- LEFT: Artwork name + AW thumb + Color swatch -->
+      <div class="panel">
+        <div class="art-name" contenteditable="true">Artwork Name / Description</div>
+        <div class="artwork-row">
+          <div class="aw-wrap">
+            <img class="artwork-thumb" id="img-artwork" src="" alt="" style="display:none">
+            <div class="img-ph" id="ph-artwork-sheet">AW Image</div>
+          </div>
+          <div class="color-wrap">
+            <img class="color-img" id="img-color" src="" alt="" style="display:none">
+            <div class="img-ph" id="ph-color-sheet">Color Swatch</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MIDDLE: Artwork sizes + placement table -->
+      <div class="panel">
+        <div class="spec-heading">Artwork Size</div>
+        <div class="size-rows">
+          <div class="size-row">
+            <span class="size-lbl" id="sz-small-lbl" contenteditable="true">XXS, XS, S:</span>
+            <span id="sz-small" contenteditable="true">— W × — H</span>
+          </div>
+          <div class="size-row">
+            <span class="size-lbl" id="sz-large-lbl" contenteditable="true">M, L, XL:</span>
+            <span id="sz-large" contenteditable="true">— W × — H</span>
+          </div>
+        </div>
+        <div class="tol-warn" contenteditable="true">Need 1/8″ Placement Tolerance</div>
+        <table class="tol-table">
+          <thead>
+            <tr>
+              <th contenteditable="true">TOL (+/-1/8″)</th>
+              <th contenteditable="true">XXS</th>
+              <th contenteditable="true">XS</th>
+              <th contenteditable="true">S</th>
+              <th contenteditable="true">M</th>
+              <th contenteditable="true">L</th>
+              <th contenteditable="true">XL</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td contenteditable="true">Below CF Neck</td>
+              <td id="r1-0" contenteditable="true">—</td>
+              <td id="r1-1" contenteditable="true">—</td>
+              <td id="r1-2" contenteditable="true">—</td>
+              <td id="r1-3" contenteditable="true">—</td>
+              <td id="r1-4" contenteditable="true">—</td>
+              <td id="r1-5" contenteditable="true">—</td>
+            </tr>
+            <tr>
+              <td contenteditable="true">From CF Placket</td>
+              <td id="r2-0" contenteditable="true">—</td>
+              <td id="r2-1" contenteditable="true">—</td>
+              <td id="r2-2" contenteditable="true">—</td>
+              <td id="r2-3" contenteditable="true">—</td>
+              <td id="r2-4" contenteditable="true">—</td>
+              <td id="r2-5" contenteditable="true">—</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- RIGHT: Style reference photo -->
+      <div class="style-panel">
+        <div class="style-lbl">Style Reference</div>
+        <img class="style-photo" id="img-style" src="" alt="" style="display:none">
+        <div class="img-ph tall" id="ph-style-sheet">Style Photo</div>
+      </div>
+
+    </div><!-- end header-panels -->
+
+    <!-- Style title -->
+    <div class="style-title-row">
+      <span class="style-title" id="style-title-text" contenteditable="true">Style Name</span>
+      <span class="style-sub" id="style-sub-text" contenteditable="true">(NO seam allowance)</span>
+    </div>
+
+    <!-- 2D Placement diagram -->
+    <img class="placement-diagram" id="img-placement" src="" alt="" style="display:none">
+    <div class="img-ph big" id="ph-placement-sheet">
+      <span>📐</span>
+      <span>Upload 2D Placement Diagram — AI will auto-fill all sizes &amp; measurements</span>
+    </div>
+
+    <!-- Footer -->
+    <div class="sheet-footer">
+      <div class="footer-l" contenteditable="true">Makalot Group &nbsp;|&nbsp; DSG Placement Spec</div>
+      <div class="footer-r" contenteditable="true">FA26 Season</div>
+    </div>
+
+  </div><!-- end sheet -->
+  </div><!-- end sheet-outer -->
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

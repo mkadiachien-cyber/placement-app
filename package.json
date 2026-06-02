@@ -1,0 +1,9 @@
+{
+  "name": "placement-sheet-app",
+  "version": "1.0.0",
+  "description": "Garment Placement Sheet Generator with AI auto-fill",
+  "private": true,
+  "engines": {
+    "node": "18.x"
+  }
+}
